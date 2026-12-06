@@ -1,2 +1,2 @@
 # ESP32-internet-radio---slovak
-ESP32 + I2C audio codec simple radio with only pushbutton to change stream
+ESP32 + PCM5102A I2C audio codec + audio amplifier. It is simple radio with only pushbutton to change stream, without any display
