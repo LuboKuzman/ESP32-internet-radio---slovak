@@ -32,15 +32,15 @@ const int maxStat = 9;
 
 const char *stationName[maxStat] = {"Radio FM", "Slovak Radio", "Radio Devin", "Radio Beat", "FunRadio", "Radio Klasika", "Radio Vlna", "Best FM", "FunRadio CS" };
 
-const char *host[maxStat] = {"http://live.slovakradio.sk:8000/FM_128.mp3",
-                             "http://live.slovakradio.sk:8000/Slovensko_128.mp3",
-                             "http://live.slovakradio.sk:8000/Devin_128.mp3",
-                             "https://n26a-eu.rcs.revma.com/3d47nqvb938uv?rj-ttl=5&rj-tok=AAABg8UrrQQAfR3Tx0aDbO3i-A",
-                             "http://stream.funradio.sk:8000/fun128.mp3",
-                             "http://live.slovakradio.sk:8000/Klasika_128.mp3",
-                             "http://stream.radiovlna.sk:8000/vlna-hi.mp3",
-                             "http://stream.bestfm.sk:80/128.mp3",
-                             "http://stream.funradio.sk:8000/cs128.mp3"
+const char *host[maxStat] = {"http://live.slovakradio.sk:8000/FM_256.mp3",        // Rádio_FM: MP3 256 kbps
+                             "http://live.slovakradio.sk:8000/Slovensko_256.mp3", // Rádio Slovensko: MP3 256 kbps
+                             "http://live.slovakradio.sk:8000/Devin_256.mp3",     // Rádio Devín: MP3 256 kbps
+                             "http://icecast2.play.cz/radiobeat128.mp3",          // Rádio Beat CZ: MP3 128 kbps (trvalé, bez tokenu; AAC verzia je HE-AAC – nevhodná)
+                             "http://stream.funradio.sk:8000/fun192.mp3",         // Fun Rádio: MP3 192 kbps
+                             "http://live.slovakradio.sk:8000/Klasika_256.mp3",   // Rádio Klasika: MP3 256 kbps
+                             "http://stream.radiovlna.sk:8000/vlna-hi.mp3",       // Rádio Vlna: MP3 128 kbps (vyšší neexistuje)
+                             "http://stream3.bestfm.sk:8000/128.mp3",             // Best FM: MP3 128 kbps (nová adresa; 160.aac je HE-AAC – nevhodná)
+                             "http://stream.funradio.sk:8000/cs128.mp3"           // Fun Rádio CS: MP3 128 kbps (vyšší neexistuje)
                             };
 
 // --- nastavenia ---
@@ -194,4 +194,3 @@ void audio_lasthost(const char *info){  //stream URL played
 void audio_eof_speech(const char *info){
     Serial.print("eof_speech  ");Serial.println(info);
 }
-
