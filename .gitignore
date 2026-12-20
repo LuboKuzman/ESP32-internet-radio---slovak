@@ -1,0 +1,34 @@
+# Wi-Fi credentials
+secrets.h
+
+# Arduino IDE / build artifacts
+*.hex
+*.elf
+*.bin
+*.eep
+*.map
+*.lst
+*.sym
+*.d
+build/
+*.ino.cpp
+*.ino.globals.h
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.clang_complete
+.gcc-flags.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

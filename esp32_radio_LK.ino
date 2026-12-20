@@ -14,6 +14,7 @@
 #include "WiFi.h"
 #include "Audio.h"
 #include <Preferences.h>
+#include "secrets.h"
 
 // Digital I/O used (pôvodné piny – nemeniť)
 #define I2S_DOUT      25  // DIN connection
@@ -23,10 +24,6 @@
 
 Audio audio;
 Preferences prefs;
-
-// Sem doplň svoje Wi-Fi údaje
-const char *ssid     = "VASE_WIFI_SSID";
-const char *password = "VASE_WIFI_HESLO";
 
 const int maxStat = 9;
 
@@ -109,7 +106,7 @@ void handleWifi() {
     if (lastWifiTry == 0) lastWifiTry = 1;
     Serial.println("Wi-Fi odpojené, pripájam znova...");
     WiFi.disconnect();
-    WiFi.begin(ssid, password);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     needConnect = true;                     // po návrate Wi-Fi obnov stream
   }
 }
@@ -126,7 +123,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);                     // stabilnejší stream
   WiFi.setAutoReconnect(true);
-  WiFi.begin(ssid, password);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) delay(250);
   lastWifiTry = millis();
