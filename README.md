@@ -2,6 +2,8 @@
 
 Jednoduché internetové rádio na ESP32 s **I²S DAC (PCM5102A / UDA1334A)** a zosilňovačom. Ovláda sa jedným tlačidlom, bez displeja. Krátke stlačenie prepne na ďalšiu stanicu, dlhé stlačenie (aspoň 1 s) na predchádzajúcu. Posledná stanica sa uloží do NVS a po štarte sa obnoví. Pri výpadku sa Wi-Fi aj stream automaticky znova pripoja.
 
+Schéma zapojenia je v `schema_PCM5102A.png` a `esp32-radio-schema.pdf`. Algoritmus je v `esp32-radio-algoritmus.pdf`.
+
 ## Hardvér
 
 Piny ostávajú rovnaké ako v pôvodnej, roky funkčnej verzii:
@@ -29,6 +31,8 @@ Skica načítava údaje cez `#include "secrets.h"` a makrá `WIFI_SSID` / `WIFI_
 2. **Code → Download ZIP**.
 3. V Arduino IDE: **Sketch → Include Library → Add .ZIP Library…** a vyberte stiahnutý ZIP.
 
+Na doskách bez PSRAM je overená knižnica **ESP32-audioI2S 3.2.1** (posledná verzia, ktorá na takom hardvéri spoľahlivo funguje).
+
 ZIP knižnice do tohto repozitára nepatrí.
 
 ## Arduino IDE
@@ -50,14 +54,11 @@ Ak kompilácia zlyhá na chybe, že `millis` nie je deklarované, otvorte v nain
 
 | # | Stanica | Stream | Bitrate |
 | --- | --- | --- | --- |
-| 0 | Rádio FM (STVR) | `http://live.slovakradio.sk:8000/FM_256.mp3` | MP3 256 kbps |
-| 1 | Rádio Slovensko (STVR) | `http://live.slovakradio.sk:8000/Slovensko_256.mp3` | MP3 256 kbps |
-| 2 | Rádio Devín (STVR) | `http://live.slovakradio.sk:8000/Devin_256.mp3` | MP3 256 kbps |
-| 3 | Rádio Beat | `http://icecast2.play.cz/radiobeat128.mp3` | MP3 128 kbps |
-| 4 | Fun Rádio | `http://stream.funradio.sk:8000/fun192.mp3` | MP3 192 kbps |
-| 5 | Rádio Klasika (STVR) | `http://live.slovakradio.sk:8000/Klasika_256.mp3` | MP3 256 kbps |
-| 6 | Rádio Vlna | `http://stream.radiovlna.sk:8000/vlna-hi.mp3` | MP3 128 kbps |
-| 7 | Best FM | `http://stream3.bestfm.sk:8000/128.mp3` | MP3 128 kbps |
-| 8 | Fun Rádio CS | `http://stream.funradio.sk:8000/cs128.mp3` | MP3 128 kbps |
-
-Rádio Beat používa trvalý MP3 stream na play.cz (bez tokenu). Best FM má aktualizovanú adresu `stream3.bestfm.sk`.
+| 0 | Rádio Slovensko (STVR) | `http://live.slovakradio.sk:8000/Slovensko_128.mp3` | MP3 128 kbps |
+| 1 | Rádio FM (STVR) | `http://live.slovakradio.sk:8000/FM_128.mp3` | MP3 128 kbps |
+| 2 | Rádio Devín (STVR) | `http://live.slovakradio.sk:8000/Devin_128.mp3` | MP3 128 kbps |
+| 3 | Fun Rádio | `http://stream.funradio.sk:8000/fun128.mp3` | MP3 128 kbps |
+| 4 | Rádio Klasika (STVR) | `http://live.slovakradio.sk:8000/Klasika_128.mp3` | MP3 128 kbps |
+| 5 | Rádio Vlna | `http://stream.radiovlna.sk:8000/vlna-hi.mp3` | MP3 128 kbps |
+| 6 | Best FM | `http://stream.bestfm.sk:80/128.mp3` | MP3 128 kbps |
+| 7 | Fun Rádio CS | `http://stream.funradio.sk:8000/cs128.mp3` | MP3 128 kbps |
