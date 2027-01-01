@@ -1,64 +1,103 @@
 # ESP32 internetové rádio (slovenské stanice)
 
-Jednoduché internetové rádio na ESP32 s **I²S DAC (PCM5102A / UDA1334A)** a zosilňovačom. Ovláda sa jedným tlačidlom, bez displeja. Krátke stlačenie prepne na ďalšiu stanicu, dlhé stlačenie (aspoň 1 s) na predchádzajúcu. Posledná stanica sa uloží do NVS a po štarte sa obnoví. Pri výpadku sa Wi-Fi aj stream automaticky znova pripoja.
+Internetové rádio na ESP32 s OLED displejom, šiestimi tlačidlami a I²S DAC. Firmware **v2.3.4** prehráva slovenské (a dve české) stanice, ukazuje názov stanice a skladby, umožňuje hlasitosť, stlmenie, zastavenie streamu a časovač vypnutia. Wi-Fi sa nastavuje z displeja: zoznam sietí na OLED, heslo cez telefón (captive portál **Radio-Setup** s QR kódom na `192.168.4.1`) alebo tlačidlami. Až 3 siete ostávajú v NVS, stanice sa dajú upraviť cez webovú stránku rádia.
 
-Schéma zapojenia je v `schema_PCM5102A.png` a `esp32-radio-schema.pdf`. Algoritmus je v `esp32-radio-algoritmus.pdf`.
+Hotové rádio je vstavané do boomboxu **Smarton SM 21**:
+
+![Rádio v Smarton SM 21](docs/img/radio_smarton.jpg)
+
+Predchádzajúca verzia (jedno tlačidlo, bez displeja) ostáva v histórii gitu.
+
+Schéma zapojenia: [docs/schema_zapojenia.pdf](docs/schema_zapojenia.pdf), [docs/schema_zapojenia.png](docs/schema_zapojenia.png).  
+Algoritmus: [docs/popis_algoritmu.pdf](docs/popis_algoritmu.pdf).
 
 ## Hardvér
 
-Piny ostávajú rovnaké ako v pôvodnej, roky funkčnej verzii:
+Doska: **DOIT ESP32 DEVKIT V1 bez PSRAM**.
 
 | Signál | ESP32 |
 | --- | --- |
 | I²S DOUT (DIN DAC) | GPIO25 |
 | I²S BCLK | GPIO27 |
 | I²S LRC / WS | GPIO26 |
-| Tlačidlo zmeny stanice | GPIO33 → GND (interný pull-up) |
+| OLED SSD1306 128×64, I2C 0x3C, SDA | GPIO21 |
+| OLED SCL | GPIO22 |
+| NEXT (zmena stanice; držanie pri zapnutí = nastavenie Wi-Fi) | GPIO33 → GND |
+| BACK | GPIO32 → GND |
+| PLAY/PAUSE (krátko stlmiť, dlho zastaviť stream) | GPIO13 → GND |
+| VOL+ | GPIO14 → GND |
+| VOL− | GPIO4 → GND |
+| PROGRAM (časovač vypnutia 15/30/60 min) | GPIO18 → GND |
 
-## Wi-Fi údaje
+Tlačidlá spínajú proti GND, používajú interný pull-up. Ak OLED chýba alebo zlyhá, rádio hrá ďalej bez displeja.
 
-Prihlasovacie údaje do Wi-Fi nie sú v skici. Pred nahratím:
+![Bežná obrazovka OLED](docs/img/oled_obrazovka.png)
 
-1. Skopírujte `secrets.example.h` na `secrets.h`.
-2. V `secrets.h` nahraďte zástupné hodnoty `VASE_WIFI_SSID` a `VASE_WIFI_HESLO` názvom a heslom vašej siete.
-3. Súbor `secrets.h` necommitujte – je v `.gitignore`.
-
-Skica načítava údaje cez `#include "secrets.h"` a makrá `WIFI_SSID` / `WIFI_PASSWORD`.
-
-## Knižnica ESP32-audioI2S
-
-1. Otvorte [https://github.com/schreibfaul1/ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S).
-2. **Code → Download ZIP**.
-3. V Arduino IDE: **Sketch → Include Library → Add .ZIP Library…** a vyberte stiahnutý ZIP.
-
-Na doskách bez PSRAM je overená knižnica **ESP32-audioI2S 3.2.1** (posledná verzia, ktorá na takom hardvéri spoľahlivo funguje).
-
-ZIP knižnice do tohto repozitára nepatrí.
-
-## Arduino IDE
-
-- Doska: **ESP32 Dev Module**
-- Partition Scheme: **Huge APP (3MB No OTA/1MB SPIFFS)**
-
-Otvorte `esp32_radio_LK.ino`, skontrolujte `secrets.h` a nahrajte skicu.
-
-### Riešenie problému s knižnicou v4.0.1
-
-Ak kompilácia zlyhá na chybe, že `millis` nie je deklarované, otvorte v nainštalovanej knižnici súbor `src/common/tcp_client.cpp` a na začiatok doplňte:
-
-```cpp
-#include <Arduino.h>
-```
+Posúvanie dlhého názvu skladby: [docs/img/oled_posuv.gif](docs/img/oled_posuv.gif).  
+Hlasitosť a časovač: [docs/img/oled_hlasitost_casovac.png](docs/img/oled_hlasitost_casovac.png).
 
 ## Stanice
 
-| # | Stanica | Stream | Bitrate |
-| --- | --- | --- | --- |
-| 0 | Rádio Slovensko (STVR) | `http://live.slovakradio.sk:8000/Slovensko_128.mp3` | MP3 128 kbps |
-| 1 | Rádio FM (STVR) | `http://live.slovakradio.sk:8000/FM_128.mp3` | MP3 128 kbps |
-| 2 | Rádio Devín (STVR) | `http://live.slovakradio.sk:8000/Devin_128.mp3` | MP3 128 kbps |
-| 3 | Fun Rádio | `http://stream.funradio.sk:8000/fun128.mp3` | MP3 128 kbps |
-| 4 | Rádio Klasika (STVR) | `http://live.slovakradio.sk:8000/Klasika_128.mp3` | MP3 128 kbps |
-| 5 | Rádio Vlna | `http://stream.radiovlna.sk:8000/vlna-hi.mp3` | MP3 128 kbps |
-| 6 | Best FM | `http://stream.bestfm.sk:80/128.mp3` | MP3 128 kbps |
-| 7 | Fun Rádio CS | `http://stream.funradio.sk:8000/cs128.mp3` | MP3 128 kbps |
+Predvolený zoznam (dá sa zmeniť cez webový portál; pôvodný zoznam sa obnoví tlačidlom na webe):
+
+| # | Stanica | Stream |
+| --- | --- | --- |
+| 1 | Slovak Radio | `http://live.slovakradio.sk:8000/Slovensko_128.mp3` |
+| 2 | Radio BEAT | `http://icecast2.play.cz/beat128aac` |
+| 3 | Radio FM | `http://live.slovakradio.sk:8000/FM_128.mp3` |
+| 4 | Radio Devin | `http://live.slovakradio.sk:8000/Devin_128.mp3` |
+| 5 | FunRadio | `http://stream.funradio.sk:8000/fun128.mp3` |
+| 6 | Classic Praha | `http://icecast8.play.cz/classic128.mp3` |
+| 7 | Radio Vlna | `http://stream.radiovlna.sk:8000/vlna-hi.mp3` |
+| 8 | Best FM | `http://stream3.bestfm.sk:8000/160.aac` |
+| 9 | FunRadio CS | `http://stream.funradio.sk:8000/cs128.mp3` |
+
+## Wi-Fi
+
+V skici sú len zástupné hodnoty:
+
+```cpp
+const char *ssid = "SSID";
+const char *password = "PASSWORD";
+```
+
+Kým ostane `SSID` (alebo prázdny názov), rádio túto sieť neskúša a nepočíta ju medzi známe siete. Pri prvom zapnutí bez uložených sietí preto ide hneď do nastavenia Wi-Fi, bez čakania 20 s.
+
+Nastavenie spustíte aj držaním **NEXT (GPIO33)** pri zapnutí (asi 1 s).
+
+1. OLED ukáže zoznam nájdených sietí. NEXT/BACK listujú, PLAY vyberie.
+2. Pri zabezpečenej sieti: **PLAY** = heslo mobilom, **PROGRAM** = heslo tlačidlami, **BACK** = späť.
+3. Mobilom: naskenujte QR kód (alebo sa pripojte k otvorenej sieti `Radio-Setup`) a otvorte `http://192.168.4.1`. Portál uloží sieť a umožní upraviť stanice.
+4. Rádio si pamätá najviac **3 siete** v NVS. Pri štarte sa pripojí k najsilnejšej známej.
+
+Ak doplníte skutočný názov a heslo priamo do `ssid` / `password`, táto sieť sa použije ako predvolená z kódu. Do verejného repozitára skutočné údaje nedávajte.
+
+![Zoznam sietí](docs/img/oled_wifi_zoznam.png)
+
+![Voľba zadania hesla](docs/img/oled_heslo_volba.png)
+
+![QR kód pre Radio-Setup](docs/img/oled_qr.png)
+
+![Zadanie hesla tlačidlami](docs/img/oled_heslo_tlacidla.png)
+
+![Pripájanie](docs/img/oled_pripajanie.png)
+
+## Zostavenie
+
+Potrebujete **Arduino IDE** a tieto verzie (podrobnosti v [lib/README.md](lib/README.md)):
+
+- jadro **esp32 2.0.17** (nie 3.x)
+- knižnica **ESP32-audioI2S v2.0.0** (2022); novšia rada 4.x potrebuje PSRAM a na tejto doske skončí chybou OOM
+- **Adafruit SSD1306**, **Adafruit GFX Library**, **Adafruit BusIO**
+- doska **ESP32 Dev Module**, **PSRAM Disabled**, **Partition Scheme: Huge APP (3MB No OTA/1MB SPIFFS)**
+
+Otvorte priečinok `radio_oled/` (názov priečinka musí ostať zhodný so súborom `radio_oled.ino`). Súbory `qrcode.c`, `qrcode.h` a `QRCode_LICENSE.txt` musia ostať v tom istom priečinku.
+
+Knižnicu ESP32-audioI2S do tohto repozitára nekopírujte.
+
+## Dokumentácia
+
+- [Schéma zapojenia (PDF)](docs/schema_zapojenia.pdf)
+- [Schéma zapojenia (PNG)](docs/schema_zapojenia.png)
+- [Popis algoritmu (PDF)](docs/popis_algoritmu.pdf)
+- Obrázky OLED a fotografia rádia: [docs/img/](docs/img/)
